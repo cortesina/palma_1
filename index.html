@@ -159,7 +159,11 @@ main{padding-block:26px 56px}
 .text{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font-size:20px;line-height:2.35;max-width:none}
 .word{display:inline-block;border:0;border-bottom:3px solid var(--rosa);border-radius:8px 8px 0 0;background:#FBE3E9;padding:0 8px;line-height:1.5;font-weight:700}
 .word[aria-pressed=true]{background:var(--rosa);color:#fff}
+.word.set{background:#DCEBEA;border-color:var(--sea)}
 .word.ok{background:var(--okbg);border-color:var(--ok)}
+.word.no{background:var(--nobg);border-color:var(--no)}
+.word[aria-pressed=true]{background:var(--rosa)}
+.word sup{font-size:14px;line-height:0;margin-left:3px}
 .gap{white-space:nowrap;font-weight:700}
 .gap button{min-width:44px;border:2px solid var(--sea);background:#fff;padding:0 8px;line-height:1.3;font-weight:800;font-size:20px}
 .gap button:first-of-type{border-radius:10px 0 0 10px}.gap button:last-of-type{border-radius:0 10px 10px 0;border-left:0;margin-right:3px}
@@ -187,14 +191,14 @@ const RULES=[
 "… noms geografics cumposts."];
 // Falsche Regeln: [Regel, Hinweis]
 const FALSE=[
-["… tuot ils substantivs.","Que vela per tudas-ch, ma na per rumauntsch."],
+["… tuot ils nomens.","Que vela per tudas-ch, ma na per rumauntsch."],
 ["… ils dis da l'eivna e'ls mais.","Quels pleds scrivains pitschen."],
 ["… las stagiuns da l'an.","Quels pleds scrivains pitschen."],
 ["… las linguas.","Quels pleds scrivains pitschen."],
 ["… ils adjectivs chi derivan da noms da pajais.","Quels pleds scrivains pitschen."]];
 // {Wort|Nummer der Regel}, 0 = klein
 const T2="{In|1} sanda vo {Flavio|3} cun sieu chaun {Bobi|3} a {Samedan|4}. Sülla staziun discuorran duos {Talians|5}. Ün da quels dumanda: «{Inua|2} es il {Lej da Segl|7}?» {Cuntaint|1} muossa Flavio la via. Zieva vo el cun sia mamma a la {Migros|3}. Lo cumpran els paun e chaschöl. La mamma disch: «{Hoz|2} mangiains our il liber!» {Che|1} bell'idea! Sper l'{En|4} chattan els ün bel lö. Eir üna famiglia da {Spagnöls|5} fo lo posa. A {Pasqua|6} vuless Flavio turner cun tuot la famiglia. La saira ingrazcha sia nona a {Dieu|6}.";
-const T3="{Hoz|1} es {mardi|0}. La {magistra|0} quinta üna {istorgia|0}: «{In|2} {Engiadina|4} viveva üna {giatta|0} cul {nom|0} {Mina|3}.» A {Nadel|6} es ella ida sül {Piz|7} Bernina. {Lo|1} haun duos {Frances|5} vis la giatta. «Che bella {bes-cha|0}!», haun els clamo. La giatta vaiva fam e fraid. Ün {hom|0} cun ün {chapè|0} cotschen l'ho do ün töch {chaschöl|0}. {Zieva|1} sun els ieus insembel a {Puntraschigna|4}. Lo ho la giatta chatto üna nouva {chesa|0} tar {Anna|3}. Anna ho dit: «{Tü|2} poust rester cò!» Il prüm {marz|0} haun els festagio insembel {Chalandamarz|6}.";
+const T3="{Hoz|1} es {mardi|0}. La {magistra|0} quinta ün'{istorgia|0}: «{In|2} {Engiadina|4} vivaiva üna {giatta|0} cul {nom|0} {Mina|3}.» A {Nadel|6} es ella ida sül {Piz|7} Bernina. {Lo|1} haun duos {Frances|5} vis la giatta. «Che bella {bes-cha|0}!», haun els clamo. La giatta vaiva fam e fraid. Ün {hom|0} cun ün {chapè|0} cotschen l'ho do ün töch {chaschöl|0}. {Zieva|1} sun els ieus insembel a {Puntraschigna|4}. Lo ho la giatta chatto üna nouva {chesa|0} tar {Anna|3}. Anna ho dit: «{Tü|2} poust rester cò!» Il prüm {marz|0} haun els festagio insembel {Chalandamarz|6}.";
 // ---------- PROGRAMM ----------
 const $=s=>document.querySelector(s),app=$('#app'),done=[0,0,0];let lv=0;
 const NAMES=['Chatter las reglas','Attribuir las reglas','Grand u pitschen?'];
@@ -225,19 +229,23 @@ function L1(){
   else say(`Reglas chattedas: ${good} da 7.${bad?` Reglas fosas: ${bad}.`:''} Tschercha inavaunt.`,bad?'no':'')}}
 
 function L2(){
- const P=parse(T2),W=P.filter(x=>x.w);let cur=0,first=0,miss=0;
- frame('Che regla tuocha tar il pled?','Clicca sün ün pled marco. Tscherna zieva la regla chi declera, perche cha\'l pled vain scrit grand.',
- `<p class="text">${P.map(x=>x.w?`<button class="word" id="w${W.indexOf(x)}">${x.w}</button>`:x).join('')}</p><div class="msg" id="ask"></div><div class="rules">${RULES.map((r,i)=>`<button id="q${i+1}"><i>${i+1}</i><span>${r}</span></button>`).join('')}</div>`);
- $('#ask').after($('#msg'));
- const pick=i=>{cur=i;miss=0;W.forEach((_,k)=>$('#w'+k).setAttribute('aria-pressed',k===i));RULES.forEach((_,k)=>$('#q'+(k+1)).classList.remove('no'));$('#ask').textContent=`Perche scriv eau «${W[i].w}» grand?`};
- W.forEach((x,i)=>$('#w'+i).onclick=()=>{if(!x.d){pick(i);say('')}});
- RULES.forEach((_,k)=>$('#q'+(k+1)).onclick=()=>{const x=W[cur];if(x.d)return;
-  if(x.r===k+1){x.d=1;if(!miss)first++;const b=$('#w'+cur);b.classList.add('ok');b.textContent=x.w+' '+x.r;b.setAttribute('aria-label',`${x.w}, regla ${x.r}`);b.setAttribute('aria-pressed',false);
-   const left=W.filter(y=>!y.d).length;
-   if(!left){$('#ask').textContent='';say('');RULES.forEach((_,j)=>{$('#q'+(j+1)).disabled=true;$('#q'+(j+1)).classList.remove('no')});return finish(`${first} da ${W.length} pleds güsts già la prüma vouta.`)}
-   say(`Güst! «${x.w}» tuocha tar la regla ${x.r}. Auncha ${left}.`,'ok');let n=cur;do n=(n+1)%W.length;while(W[n].d);pick(n)}
-  else{miss++;$('#q'+(k+1)).classList.add('no');say(`Quista regla nu tuocha tar «${x.w}». Prouva auncha üna vouta.`,'no')}});
- pick(0)}
+ // Die Kinder ordnen zuerst alles zu; richtig oder falsch erscheint erst nach «Controller».
+ const P=parse(T2),W=P.filter(x=>x.w);let cur=0,first=null;
+ frame('Che regla tuocha tar il pled?','Clicca sün ün pled marco. Tscherna zieva la regla chi declera, perche cha\'l pled vain scrit grand. Clicca a la fin sün «Controller».',
+ `<p class="text">${P.map(x=>x.w?`<button class="word" id="w${W.indexOf(x)}"></button>`:x).join('')}</p><div class="msg" id="ask"></div><div class="rules">${RULES.map((r,i)=>`<button id="q${i+1}"><i>${i+1}</i><span>${r}</span></button>`).join('')}</div><button class="go" id="ck">Controller</button>`);
+ const draw=()=>{W.forEach((x,i)=>{const b=$('#w'+i),c=x.d?'ok':x.bad?'no':x.a?'set':'';b.className='word '+c;b.setAttribute('aria-pressed',i===cur);
+   b.innerHTML=x.w+(x.a?`<sup>${x.a}${x.d?' ✓':x.bad?' ✗':''}</sup>`:'');b.setAttribute('aria-label',x.w+(x.a?`, regla ${x.a}`:'')+(x.d?', güst':x.bad?', fos':''))});
+  RULES.forEach((_,k)=>$('#q'+(k+1)).setAttribute('aria-pressed',cur>=0&&W[cur].a===k+1));
+  $('#ask').textContent=cur>=0?`Perche scriv eau «${W[cur].w}» grand?`:''};
+ W.forEach((x,i)=>$('#w'+i).onclick=()=>{if(x.d)return;cur=i;draw()});
+ RULES.forEach((_,k)=>$('#q'+(k+1)).onclick=()=>{if(cur<0)return;const x=W[cur];x.a=k+1;x.bad=0;say('');
+  // weiter zum nächsten Wort, das noch keine Regel hat oder falsch war
+  for(let j=1;j<W.length;j++){const n=(cur+j)%W.length;if(!W[n].a||W[n].bad){cur=n;break}}draw()});
+ $('#ck').onclick=()=>{const open=W.filter(x=>!x.a).length;if(open)return say(open>1?`Que maunchan auncha ${open} reglas.`:'Que mauncha auncha üna regla.');
+  W.forEach(x=>{x.d=x.a===x.r;x.bad=!x.d});const good=W.filter(x=>x.d).length;first??=good;
+  if(good===W.length){cur=-1;draw();RULES.forEach((_,k)=>$('#q'+(k+1)).disabled=true);$('#ck').hidden=true;say('');return finish(`${first} da ${W.length} pleds güsts già la prüma vouta.`)}
+  cur=W.findIndex(x=>x.bad);draw();say(`${good} da ${W.length} pleds sun güsts. Guarda auncha üna vouta ils pleds cotschens.`,'no')};
+ draw()}
 
 function L3(){
  const P=parse(T3),W=P.filter(x=>x.w);let tries=0;
